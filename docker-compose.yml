@@ -1,0 +1,22 @@
+version: '3.8'
+
+services:
+  api:
+    build: .
+    container_name: wedding-photos-api
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./app:/app/app
+      - ./uploads:/app/uploads
+      - ./wedding_photos.db:/app/wedding_photos.db
+    environment:
+      - DATABASE_URL=sqlite:///./wedding_photos.db
+      - SECRET_KEY=dev-secret-key-change-in-production-12345678
+      - ALGORITHM=HS256
+      - ACCESS_TOKEN_EXPIRE_MINUTES=10080
+      - UPLOAD_DIR=./uploads
+      - OTP_EXPIRY_MINUTES=10
+    command: sh -c "python seed_data.py --auto && uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"
+    stdin_open: true
+    tty: true
